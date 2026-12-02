@@ -1,0 +1,17 @@
+valid_ticket_cases:
+  - name: 普通故障反馈
+    title: 无法登录客户门户
+    body: 客户反馈输入正确密码后仍无法登录。
+  - name: 包含中文和特殊字符
+    title: 订单 #2026-001 发票信息有误（待处理）
+    body: 客户提供了订单号、问题截图和期望处理结果。
+
+invalid_ticket_cases:
+  - name: 缺少标题
+    field: title
+    value: ""
+    error_keyword: "Missing required value"
+  - name: 缺少正文
+    field: article.body
+    value: ""
+    error_keyword: "article body"

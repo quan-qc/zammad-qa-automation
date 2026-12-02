@@ -1,0 +1,31 @@
+{
+  "Token": "docker_compose_token",
+  "TextModuleLocale": {
+    "Locale": "zh-cn"
+  },
+  "Users": [
+    {
+      "login": "info@zammad.org",
+      "firstname": "QA",
+      "lastname": "Admin",
+      "email": "info@zammad.org",
+      "organization": "Zammad QA",
+      "password": "Zammad"
+    }
+  ],
+  "Settings": [
+    {
+      "name": "product_name",
+      "value": "Zammad QA"
+    },
+    {
+      "name": "system_online_service",
+      "value": true
+    }
+  ],
+  "Organizations": [
+    {
+      "name": "Zammad QA"
+    }
+  ]
+}

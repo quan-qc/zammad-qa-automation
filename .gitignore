@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+artifacts/
+debug.log
+playwright-report/
+test-results/
+backups/*
+!backups/.gitkeep
