@@ -224,6 +224,7 @@ Allure 有两个出口：本地生成用于自己查看，CI 中生成并作为 
 远端实测日期：2026-12-02。
 
 - 成功运行：[zammad-qa #46821421536](https://github.com/quan-qc/zammad-qa-automation/actions/runs/46821421536)，提交 `f1bc757`，总耗时 6 分 15 秒。
+- 扩展用例后的完整运行：[zammad-qa #46832172340](https://github.com/quan-qc/zammad-qa-automation/actions/runs/46832172340)，提交 `6af2ad3`，总耗时 3 分 33 秒，结果 **17 passed, 2 xfailed in 19.28s**。
 - Runner 固定为 Ubuntu 24.04；Linux 下执行 pwsh 初始化脚本成功，日志确认“环境就绪，API Token 已写入 .env”。
 - GitHub Actions 收集 12 条用例，结果为 **12 passed in 17.13s**。
 - Allure 日志确认 `Report successfully generated to artifacts/allure-report`。
