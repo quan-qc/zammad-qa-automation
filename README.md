@@ -170,6 +170,41 @@ UI：2 条
 
 客户建单路由稳定性修正后，又连续执行三轮两条 UI 用例均通过，随后完整回归结果为 **12 passed in 34.27s**。
 
+### 6.2 扩展用例与真实缺陷发现
+
+在初始 12 条用例基础上补充了业务缺口场景，总用例增至 19 条（17 passed + 2 xfailed）。
+
+新增用例：
+
+| 模块 | 新增场景 | 状态 |
+|------|---------|------|
+| `test_internal_visibility.py` | 坐席写内部备注后自己能看到，客户看不到 | PASSED |
+| `test_internal_visibility.py` | 非工单客户通过工单详情也看不到内部备注 | PASSED |
+| `test_ticket_reopen.py` | 坐席关闭工单后可以 reopen，状态变回 open | PASSED |
+| `test_state_permission.py` | 非工单客户不能下载别人工单的附件 | PASSED |
+| `test_state_permission.py` | 客户不能通过 API 修改自己工单的状态 | **XFAIL**（已知缺陷） |
+| `test_tickets.py` YAML 扩展 | 正文纯换行通过空校验 | PASSED |
+| `test_tickets.py` YAML 扩展 | 标题纯空格被后端接受 | **XFAIL**（已知缺陷） |
+
+**发现的真实缺陷（Zammad 7.3.0-0011）：**
+
+1. **Customer 角色可以通过 API 关闭自己的工单**
+   - 复现：Customer 凭证发 `PUT /tickets/{id}` body `{"state_id": 4}`
+   - 实际：返回 HTTP 200，`state_id` 变为 4，工单被成功关闭
+   - 预期：403（无权限修改）或 422（角色限制）
+   - 业务风险：客户自己可以把报障工单标记为已关闭，坐席可能遗漏未处理的工单
+
+2. **纯空格字符串通过标题必填校验**
+   - 复现：`title: "   "`（三个空格）建单
+   - 实际：返回 HTTP 201，工单成功创建
+   - 预期：422 + 错误提示
+   - 根因：后端只用 `present?` 检查非空，没有 trim 空白字符就判定合法
+   - 业务风险：产生标题无意义的脏数据工单
+
+这两条缺陷通过 `pytest.xfail(reason=...)` 标记为已知，CI 中显示为 XFAIL 而非 FAIL。没有 mock 或跳过其他用例来掩盖问题。
+
+扩展后本地完整回归：**17 passed, 2 xfailed in 51.78s**（2026-12-02）。
+
 ### 6.1 CI/CD 与 Allure 报告链路
 
 CI 配置在 `.github/workflows/qa.yml`，共 9 个步骤：

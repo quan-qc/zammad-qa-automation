@@ -15,3 +15,14 @@ invalid_ticket_cases:
     field: article.body
     value: ""
     error_keyword: "article body"
+  - name: 正文纯换行
+    field: article.body
+    value: "\n\n"
+    error_keyword: "article body"
+
+xfail_ticket_cases:
+  - name: 标题纯空格
+    field: title
+    value: "   "
+    error_keyword: "Missing required value"
+    reason: "Zammad 后端未 trim 空白字符，纯空格字符串通过必填校验（issue 待确认）"

@@ -22,6 +22,9 @@ class TicketApi:
     def close(self, ticket_id: int) -> requests.Response:
         return self.client.put(f"/tickets/{ticket_id}", json={"state_id": 4})
 
+    def reopen(self, ticket_id: int) -> requests.Response:
+        return self.client.put(f"/tickets/{ticket_id}", json={"state_id": 2})
+
     def list_articles(self, ticket_id: int) -> requests.Response:
         return self.client.get(f"/ticket_articles/by_ticket/{ticket_id}")
 

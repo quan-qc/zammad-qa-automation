@@ -56,6 +56,23 @@ def test_create_ticket_with_invalid_data(
     assert case["error_keyword"] in response.text
 
 
+@allure.feature("工单创建")
+@allure.story("纯空格标题是已知缺陷，后端未 trim 就判为合法")
+@pytest.mark.api
+@pytest.mark.parametrize("case", TEST_DATA["xfail_ticket_cases"], ids=lambda case: case["name"])
+def test_create_ticket_with_whitespace_only_title_is_xfail(
+    case,
+    base_ticket_payload,
+    test_users,
+):
+    payload = base_ticket_payload
+    payload["title"] = case["value"]
+    response = TicketApi(test_users["customer"]["client"]).create(payload)
+
+    pytest.xfail(reason=case["reason"])
+    assert response.status_code == 422
+
+
 @allure.feature("工单附件")
 @allure.story("客户上传错误日志并按原内容下载")
 @pytest.mark.api
