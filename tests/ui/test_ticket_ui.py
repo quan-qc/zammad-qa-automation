@@ -7,14 +7,14 @@ import pytest
 @pytest.mark.ui
 @allure.feature("客户门户 UI")
 @allure.story("客户登录并通过浏览器创建工单")
-def test_customer_creates_ticket_in_browser(login, page, test_users, run_id, ui_ticket_ids):
+def test_customer_creates_ticket_in_browser(login, page, config, test_users, run_id, ui_ticket_ids):
     customer = test_users["customer"]
     title = f"[{run_id}] 浏览器提交客户门户故障"
     body = "浏览器 UI 用例：客户无法打开订单详情页。"
 
     with allure.step("客户登录并打开新建工单页"):
         login(customer["email"], customer["password"])
-        page.locator("a[href='#customer_ticket_new']").first.click()
+        page.goto(f"{config['base_url']}/#customer_ticket_new")
         page.locator("form.ticket-create input[name=title]").wait_for()
 
     with allure.step("填写标题、正文并提交"):
