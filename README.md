@@ -180,22 +180,27 @@ CI 配置在 `.github/workflows/qa.yml`，共 9 个步骤：
 8. 归档原始 `allure-results` 与 JUnit
 9. 归档可浏览的 `allure-report` HTML
 
-Allure 有两个出口：本地生成用于自己查看，CI 中生成并作为 artifact 供下载。第 7 到 9 步都带 `if: always()`，测试失败时同样会生成并上传报告，避免失败后只剩日志。
+Allure 有两个出口：本地生成用于自己查看，CI 中生成并作为 artifact 供下载。第 7 到 9 步都保留 `always()` 语义，测试失败时同样处理报告；第 7、9 步额外检查结果目录是否存在，避免前置安装失败时产生无意义的次级报错。
 
-已完成：本地 Allure HTML 生成、Compose 配置校验，以及 actionlint 对 `.github/workflows/qa.yml` 的静态校验。
+远端实测日期：2026-12-02。
 
-尚未实测：GitHub 的 Ubuntu runner、Linux 下执行 pwsh 脚本、push 触发和 artifact 下载。2026-12-02 已初始化本地 Git 仓库，但本机没有 GitHub CLI，也尚未配置远端仓库，因此目前只能声明“CI 配置完成并通过静态检查”，不能声明“远端流水线已通过”。
+- 成功运行：[zammad-qa #46821421536](https://github.com/quan-qc/zammad-qa-automation/actions/runs/46821421536)，提交 `f1bc757`，总耗时 6 分 15 秒。
+- Runner 固定为 Ubuntu 24.04；Linux 下执行 pwsh 初始化脚本成功，日志确认“环境就绪，API Token 已写入 .env”。
+- GitHub Actions 收集 12 条用例，结果为 **12 passed in 17.13s**。
+- Allure 日志确认 `Report successfully generated to artifacts/allure-report`。
+- `allure-report` 和 `zammad-qa-raw-results` 两个 artifact 均上传成功，已通过 GitHub API 核对工件存在且未过期。
 
-要真正跑起来，先在 GitHub 创建一个空仓库，不要自动生成 README，然后在本目录执行：
+首次远端运行使用 `ubuntu-latest` 时，实际进入 Ubuntu 26.04，Playwright 1.55 因不支持该系统而退出。修正方式是固定 `ubuntu-24.04`，没有通过删除 UI 用例或跳过测试来伪造成功；随后完整流水线复验通过。
+
+日常更新代码后使用：
 
 ```powershell
-git add .
-git commit -m "init: zammad qa automation"
-git remote add origin <你的仓库地址>
-git push -u origin main
+git add <具体文件>
+git commit -m "说明本次修改"
+git push
 ```
 
-推送后在 GitHub 仓库的 **Actions** 页签找到 `zammad-qa`，可手动运行，执行结束后下载 `allure-report` 工件，解压打开 `index.html` 即可查看报告。
+推送后在 GitHub 仓库的 **Actions** 页签找到 `zammad-qa`，可查看每次运行或手动触发；执行结束后下载 `allure-report` 工件，解压打开 `index.html` 即可查看报告。
 
 如果希望报告在线可看，可以开启 GitHub Pages 并在 workflow 末尾增加发布 job。这一步依赖仓库设置，默认不开启，避免因仓库未配置而误报失败。
 
@@ -221,11 +226,11 @@ AutoWizard 会出现一条 `Content is not a resizable image` 的产品 Logo 日
 - 围绕建单、公开回复、内部备注、关单、附件和搜索设计业务场景，使用 YAML 参数化覆盖中文、特殊字符及必填字段异常，并验证不同客户之间的数据越权访问。
 - 使用 pytest fixture 和唯一 `run_id` 管理多角色与工单数据，结合工单删除、受限账号停用策略降低数据污染；针对 Elasticsearch 索引延迟采用带状态检查和超时上限的轮询，避免固定等待。
 - 使用 Playwright 完成客户建单与坐席处理核心 UI 链路，通过稳定定位器、URL 校验及真实 PUT 响应等待降低异步操作造成的误报。
-- 编写 GitHub Actions 工作流，串联环境初始化、测试执行、Allure HTML 生成和 artifact 归档，并配置失败时仍保留报告；工作流已通过 actionlint 静态检查，远端运行状态需以实际 GitHub 记录为准。
+- 搭建 GitHub Actions 工作流，串联环境初始化、测试执行、Allure HTML 生成和 artifact 归档，并配置失败时仍保留报告；针对 Ubuntu 26.04 与 Playwright 1.55 不兼容问题固定 runner 至 24.04，远端复验 12 条用例全部通过，两个报告工件上传成功。
 
 **优化点怎么讲：** 这个项目不是只说“用了 pytest”。可重点讲三项改进：用业务接口层减少重复请求代码；用唯一批次数据和 fixture 清理降低用例相互影响；用轮询和服务端响应等待替代固定等待，提升异步场景稳定性。
 
-简历数字应与实际运行一致：本地 12 条用例全部通过；不要写成“CI 已全部通过”或虚构缺陷数量、覆盖率。
+简历数字应与实际运行一致：本地及 GitHub Actions 均为 12 条用例全部通过；不要虚构缺陷数量、覆盖率或生产环境经验。
 
 ### 8.1 技能栏怎么写才不亏
 
