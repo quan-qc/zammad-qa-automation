@@ -7,7 +7,7 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: 检出代码
@@ -36,7 +36,7 @@ jobs:
         run: python -m pytest
 
       - name: 生成 Allure HTML 报告
-        if: always()
+        if: always() && hashFiles('artifacts/allure-results/**') != ''
         run: allure generate artifacts/allure-results --clean -o artifacts/allure-report
 
       - name: 归档原始结果与 JUnit
@@ -50,7 +50,7 @@ jobs:
           if-no-files-found: warn
 
       - name: 归档可浏览的 Allure HTML 报告
-        if: always()
+        if: always() && hashFiles('artifacts/allure-report/**') != ''
         uses: actions/upload-artifact@v4
         with:
           name: allure-report
